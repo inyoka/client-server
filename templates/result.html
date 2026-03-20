@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  templates/result.html  —  The result page (server response)
+  =============================================================================
+
+  This page is rendered by Flask on the SERVER after the form is submitted.
+  Flask fills in the {{ variables }} before sending the page to the browser.
+
+  KEY VOCABULARY
+  --------------
+  Dynamic content : content that changes depending on input or context —
+      the opposite of static content (which is always the same).
+  Template        : an HTML file with placeholders that the server fills in
+      before sending the page (written as double curly braces in Jinja2).
+  Response        : the message the server sends back to the browser.
+  =============================================================================
+-->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Revision Tip — OCR A-Level</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+  <header>
+    <h1>🖥️ Web Development Worked Example</h1>
+    <p class="subtitle">OCR A-Level Computer Science — client &amp; server-side scripting</p>
+  </header>
+
+  <main>
+
+    <!-- ---- Result Card ---- -->
+    <!-- This section shows DYNAMIC content — it changes for every student
+         based on what they typed into the form.
+         {{ student_name }}, {{ subject }}, and {{ tip }} are Jinja2 placeholders.
+         Flask replaces them with the values passed from app.py. -->
+    <section class="result-card">
+      <h2>👋 Hello, {{ student_name }}!</h2>
+
+      <p>
+        You said your favourite subject is <strong>{{ subject }}</strong>.
+      </p>
+
+      <div class="tip-box">
+        <h3>💡 Your Revision Tip</h3>
+        <!-- {{ tip }} is replaced by the personalised string chosen in app.py -->
+        <p>{{ tip }}</p>
+      </div>
+
+      <p class="explain">
+        This page was <strong>generated on the server</strong>.
+        Python in <code>app.py</code> read your form data, chose a revision tip,
+        then used <code>result.html</code> as a template to build this response.
+        The final HTML was then sent to your browser.
+      </p>
+    </section>
+
+    <!-- ---- What just happened? ---- -->
+    <section class="info-box">
+      <h2>🔍 What just happened?</h2>
+      <ol>
+        <li>
+          Your browser sent a <strong>POST request</strong> to
+          <code>http://127.0.0.1:5000/greet</code> containing:
+          <ul>
+            <!-- These are shown as received by the server -->
+            <li><code>student_name = {{ student_name }}</code></li>
+            <li><code>subject = {{ subject }}</code></li>
+          </ul>
+        </li>
+        <li>Python read those values using <code>request.form</code>.</li>
+        <li>Python looked up <code>{{ subject }}</code> in a dictionary of tips.</li>
+        <li>
+          Python called <code>render_template("result.html", ...)</code> which told
+          Jinja2 to fill in this template with your data.
+        </li>
+        <li>
+          The finished HTML was sent back as an HTTP <strong>response</strong>
+          — that's the page you are reading now!
+        </li>
+      </ol>
+    </section>
+
+    <!-- ---- Navigation ---- -->
+    <div class="nav-links">
+      <!-- Linking back to "/" reloads the home page (a new GET request) -->
+      <a href="/" class="btn-back">← Try again</a>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>OCR A-Level Computer Science — Web Development Worked Example</p>
+    <p>
+      <a href="https://github.com/inyoka/client-server" target="_blank">
+        View source on GitHub
+      </a>
+    </p>
+  </footer>
+
+  <!-- No JavaScript needed on this page — it is a pure server-rendered response. -->
+
+</body>
+</html>
