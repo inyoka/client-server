@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  templates/index.html  —  The main (home) page
+  =============================================================================
+
+  OCR A-Level Computing — Web Development Worked Example
+
+  KEY VOCABULARY
+  --------------
+  HTML (HyperText Markup Language) : the language used to describe the STRUCTURE
+      and CONTENT of a web page.  The browser reads this file and turns it into
+      the visible page.
+  Tag  : an HTML instruction written inside angle brackets, e.g. <p>.
+  Element : an opening tag + its content + closing tag, e.g. <p>Hello</p>.
+  Attribute : extra information inside a tag, e.g. class="highlight".
+
+  HOW THIS FILE FITS IN
+  ---------------------
+  This is a TEMPLATE — Flask fills in any {{ variables }} before sending the
+  page to the browser.  Everything else is plain HTML.
+
+  Client-side : this HTML file is sent TO the browser and displayed there.
+  =============================================================================
+-->
+
+<!-- The DOCTYPE declaration tells the browser this is a modern HTML5 document. -->
+<html lang="en">
+
+<head>
+  <!-- =========================================================
+       The <head> section contains information ABOUT the page.
+       None of it appears directly on screen.
+       ========================================================= -->
+
+  <!-- Tell the browser to use UTF-8 character encoding (supports accents etc.) -->
+  <meta charset="UTF-8">
+
+  <!-- Make the page scale correctly on mobile devices -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- The text shown in the browser tab -->
+  <title>Web Dev Worked Example — OCR A-Level</title>
+
+  <!-- Link to our CSS stylesheet (static/css/style.css).
+       url_for() is a Flask helper that builds the correct file path. -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+  <!-- =========================================================
+       The <body> section contains everything VISIBLE on the page.
+       ========================================================= -->
+
+  <!-- ---- Page Header ---- -->
+  <!-- <header> is a semantic element — it tells humans AND search engines
+       that this area contains introductory / navigational content. -->
+  <header>
+    <!-- <h1> is the most important heading on the page. Use only one per page. -->
+    <h1>🖥️ Web Development Worked Example</h1>
+    <!-- <p> is a paragraph element. -->
+    <p class="subtitle">OCR A-Level Computer Science — client &amp; server-side scripting</p>
+  </header>
+
+  <!-- ---- Main Content ---- -->
+  <!-- <main> wraps the primary content of the page. -->
+  <main>
+
+    <!-- ---- Introduction Section ---- -->
+    <!-- <section> groups related content together. -->
+    <section class="info-box">
+      <!-- <h2> is a second-level heading — less important than <h1>. -->
+      <h2>📖 What is this page?</h2>
+      <p>
+        This page is a <strong>worked example</strong> showing how web technologies
+        work together.  Read the comments in each source file to understand what
+        each language is doing.
+      </p>
+
+      <!-- <ul> is an unordered (bullet) list.  <li> is each list item. -->
+      <ul>
+        <li><strong>HTML</strong> (this file) — describes the structure and content.</li>
+        <li><strong>CSS</strong> (<code>static/css/style.css</code>) — controls colours, fonts, and layout.</li>
+        <li><strong>JavaScript</strong> (<code>static/js/script.js</code>) — runs in the browser; reacts to clicks.</li>
+        <li><strong>Python</strong> (<code>app.py</code>) — runs on the server; processes form data.</li>
+      </ul>
+    </section>
+
+    <!-- ---- Client vs Server Section ---- -->
+    <section class="info-box two-col">
+      <div class="col">
+        <h2>💻 Client-side (browser)</h2>
+        <p>
+          Code that runs <em>inside your browser</em>, on your own computer.
+          The browser downloads the HTML, CSS, and JavaScript files and executes
+          them locally — no network request needed for each interaction.
+        </p>
+        <p>Examples in this project:</p>
+        <ul>
+          <li>JavaScript shows a character counter as you type</li>
+          <li>JavaScript validates the form before it is sent</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h2>🌐 Server-side (Python)</h2>
+        <p>
+          Code that runs <em>on the server</em> (in our case, your own machine
+          running <code>app.py</code>).  The browser sends a <strong>request</strong>;
+          the server processes it and sends back a <strong>response</strong>.
+        </p>
+        <p>Examples in this project:</p>
+        <ul>
+          <li>Python receives the submitted form data</li>
+          <li>Python selects a personalised revision tip</li>
+          <li>Python builds and returns the result page</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ---- The Form ---- -->
+    <!-- A <form> collects input from the user and sends it to the server.
+         action="/greet"  : the URL to send the data to (matches a route in app.py)
+         method="post"    : use the POST HTTP method (keeps data out of the URL)
+         id="greetForm"   : lets JavaScript find this element by its unique ID -->
+    <section class="form-section">
+      <h2>📝 Try it: Revision Helper</h2>
+      <p>Fill in the form below and click <strong>Get My Tip</strong>.</p>
+
+      <!-- If Flask sent an error message, display it here.
+           {% if error %} ... {% endif %} is Jinja2 template syntax — Flask
+           replaces it before the page reaches the browser. -->
+      {% if error %}
+      <p class="error-msg">⚠️ {{ error }}</p>
+      {% endif %}
+
+      <form action="/greet" method="post" id="greetForm" novalidate>
+
+        <!-- ---- Name field ---- -->
+        <!-- <label> links descriptive text to an input (the "for" attribute
+             must match the input's "id"). This improves accessibility. -->
+        <div class="form-group">
+          <label for="student_name">Your name:</label>
+          <!-- <input> creates a text box.
+               type="text"   : single-line text input
+               id            : unique identifier used by JavaScript and <label>
+               name          : the key that Flask uses in request.form
+               placeholder   : grey hint text shown when the box is empty
+               maxlength     : browser-enforced character limit -->
+          <input
+            type="text"
+            id="student_name"
+            name="student_name"
+            placeholder="e.g. Alex"
+            maxlength="50"
+            autocomplete="off"
+          >
+          <!-- A small <span> where JavaScript will write a live character count -->
+          <span id="nameCounter" class="counter"></span>
+          <!-- Another <span> where JavaScript can display an inline error -->
+          <span id="nameError" class="field-error"></span>
+        </div>
+
+        <!-- ---- Subject field ---- -->
+        <div class="form-group">
+          <label for="subject">Your favourite subject:</label>
+          <input
+            type="text"
+            id="subject"
+            name="subject"
+            placeholder="e.g. Computing"
+            maxlength="60"
+            autocomplete="off"
+          >
+          <span id="subjectCounter" class="counter"></span>
+          <span id="subjectError" class="field-error"></span>
+        </div>
+
+        <!-- ---- Submit button ---- -->
+        <!-- <button type="submit"> submits the form to the server.
+             type="button" would NOT submit — just trigger JS.  -->
+        <button type="submit" id="submitBtn">Get My Revision Tip →</button>
+
+        <!-- JavaScript writes a client-side status message here -->
+        <p id="jsMessage" class="js-msg"></p>
+      </form>
+    </section>
+
+    <!-- ---- How It Works Diagram ---- -->
+    <section class="info-box">
+      <h2>🔄 How does data travel?</h2>
+      <ol>
+        <!-- <ol> is an ordered (numbered) list -->
+        <li>You fill in the form and click <strong>Get My Tip</strong>.</li>
+        <li>JavaScript runs <em>immediately in your browser</em> and checks the fields.</li>
+        <li>If valid, the browser sends an HTTP <strong>POST request</strong> to <code>/greet</code>.</li>
+        <li>The Python server (<code>app.py</code>) receives the request and reads the form data.</li>
+        <li>Python picks a revision tip and builds a response page using <code>result.html</code>.</li>
+        <li>The browser receives the HTML <strong>response</strong> and displays the result page.</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <!-- ---- Page Footer ---- -->
+  <!-- <footer> typically holds copyright, contact, or supplementary info. -->
+  <footer>
+    <p>OCR A-Level Computer Science — Web Development Worked Example</p>
+    <p>
+      <!-- <a> is an anchor element — it creates a hyperlink.
+           href is the destination URL or file path. -->
+      <a href="https://github.com/inyoka/client-server" target="_blank">
+        View source on GitHub
+      </a>
+    </p>
+  </footer>
+
+  <!-- ---- JavaScript ----
+       The <script> tag is placed at the END of the body so that the HTML
+       elements above have already loaded before the script tries to use them.
+       src points to our JS file; url_for builds the correct path. -->
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
